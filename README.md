@@ -1,107 +1,88 @@
-# Sistema de Admisión y Registro Vía Mail — FICH UAGRM (INF513 - Grupo 03CC)
+# Sistema de Admision y Registro via correo
 
-Proyecto 1 (Sistema vía Correo Electrónico por Sockets POP3/SMTP — Arquitectura *Email-Driven*) para la materia **INF513 - Tecnología Web**, implementado en **Java 17 + PostgreSQL** sobre el dominio completo del **Sistema Web de Admisión y Registro — FICH UAGRM** (`D:\proyecto evans\inf513-proyecto2`).
+Proyecto INF513 - Tecnologia Web, Grupo 03CC. Es un daemon Java 17 con arquitectura Email-Driven: lee comandos del asunto por POP3, ejecuta operaciones JDBC contra PostgreSQL y responde por SMTP.
 
----
+El daemon comparte la base `db_grupo03cc` con el proyecto web [inf513-proyecto2](https://github.com/vazquezivanG/inf513-proyecto2). Los registros creados por correo quedan disponibles en la aplicacion web porque ambos usan las mismas tablas.
 
-## Estructura del Proyecto
+## Flujo
 
 ```text
-inf513-proyecto1/
-├── config.properties                         # Configuración de BD (local o Tecnoweb) y POP3/SMTP
-├── lib/
-│   └── postgresql-42.7.13.jar                # Driver JDBC oficial de PostgreSQL
-├── docs/
-│   ├── INFORME_PROYECTO1_ADMISION_FICH.docx  # Informe técnico Word (Capítulos 1 al 7 + UML)
-│   ├── INFORME_PROYECTO1_ADMISION_FICH.md    # Informe técnico en Markdown
-│   ├── COMANDOS_Y_CONSULTAS_MAIL.txt         # Catálogo completo de comandos (A–E)
-│   └── img/                                  # Diagramas UML embebidos
-└── src/
-    ├── module-info.java
-    ├── sockets/
-    │   ├── Config.java                       # Carga config.properties / variables de entorno
-    │   ├── ConexionBD.java                   # Conexión JDBC PostgreSQL y auditoría
-    │   ├── ClientePOP.java                   # Cliente POP3 (puerto 110) con decodificación RFC 2047
-    │   ├── ClienteSMTP.java                  # Cliente SMTP (puerto 25) con validación de códigos y UTF-8
-    │   ├── Parser.java                       # Intérprete dual de comandos (TecnoWeb y snake_case) + HELP
-    │   ├── Logger.java                       # Registro en access.log y error.log
-    │   ├── MainDaemon.java                   # Servicio daemon (--once y --cli soportados)
-    │   └── ConsoleRunner.java                # Modo consola local para pruebas sin correo
-    └── dao/
-        ├── CatalogoDAO.java                  # A: Carreras, gestiones, tipos de trámite y requisitos
-        ├── PostulanteDAO.java                # B: Postulantes
-        ├── ExpedienteDAO.java                # B/D: Expedientes, formalización, formularios, docs, alertas y cierre
-        ├── PagoDAO.java                      # A/C: Conceptos, órdenes secuenciales (1->2), anulación y recibos
-        ├── ArchivoDAO.java                   # D/E: Gabinetes, sugerencia automática, préstamos y reportes filtrados
-        └── AdminDAO.java                     # E: Usuarios/Roles (RBAC), auditoría y visitas
+Cliente -> grupo03cc@tecnoweb.org.bo -> POP3 -> Parser -> DAO/JDBC -> PostgreSQL
+       <- respuesta SMTP con datos o error <----------------------------------
 ```
 
----
+El procesamiento valida el comando, usa `PreparedStatement`, registra auditoria y escribe `access.log` o `error.log`. `ClienteSMTP` valida las respuestas SMTP antes de informar el envio.
 
-## Diagrama de Flujo del Analizador de Correos (Email-Driven)
+## Estructura
 
-```mermaid
-flowchart TD
-    A[Cliente envía correo a grupo03cc@tecnoweb.org.bo] --> B[ClientePOP conecta puerto 110 y lee STAT/RETR]
-    B --> C{Asunto válido / No es RE:?}
-    C -- No --> D[Ignorar y marcar DELE]
-    C -- Sí --> E[Parser decodifica UTF-8, comillas escapadas y extrae COMANDO]
-    E --> F{Sintaxis y comando válidos?}
-    F -- No --> G[Registrar error.log + tabla auditoria]
-    G --> H[ClienteSMTP envía correo de Error]
-    F -- Sí --> I[Ejecutar DAO con PreparedStatement en PostgreSQL]
-    I --> J{Éxito transaccional?}
-    J -- No --> G
-    J -- Sí --> K[Registrar access.log + tabla auditoria]
-    K --> L[ClienteSMTP valida códigos 250/354 y envía respuesta UTF-8]
-    L --> M[DELE correo procesado y QUIT]
+```text
+src/sockets/       Config, POP3, SMTP, parser, daemon y pruebas locales
+src/dao/           Operaciones de catalogo, postulantes, expedientes, pagos y archivo
+lib/               Driver PostgreSQL JDBC
+docs/              Informe tecnico, comandos y diagramas
+config.properties.example  Plantilla sin credenciales
 ```
 
----
+Los archivos `config.properties`, `out/`, `bin/`, logs y credenciales no se versionan.
 
-## Configuración (`config.properties`)
+## Configuracion
 
-- **Base de datos local (`inf513-proyecto2`):**
-  ```properties
-  db.url=jdbc:postgresql://127.0.0.1:5432/admision_fich_local
-  db.user=postgres
-  db.pass=CAMBIAR_CONTRASENA_BD_LOCAL
-  ```
-- **Servidor oficial Tecnoweb (Grupo 03-CC):**
-  ```properties
-  db.url=jdbc:postgresql://db.tecnoweb.org.bo:5432/db_grupo03cc
-  db.user=grupo03cc
-  db.pass=CAMBIAR_CONTRASENA_BD
-  ```
+Copia la plantilla:
 
----
+```bash
+cp config.properties.example config.properties
+```
 
-## Compilación y Ejecución
+En TecnoWeb, configura los valores reales en `config.properties` o mediante variables `DB_URL`, `DB_USER`, `DB_PASS`, `MAIL_HOST`, `MAIL_POP3_PORT`, `MAIL_SMTP_PORT`, `MAIL_USER`, `MAIL_PASS` y `MAIL_FROM`.
 
-### Compilar
+Configuracion de produccion esperada:
+
+```properties
+db.url=jdbc:postgresql://db.tecnoweb.org.bo:5432/db_grupo03cc
+db.user=grupo03cc
+db.pass=CONTRASENA_REAL
+mail.host=mail.tecnoweb.org.bo
+mail.pop3.port=110
+mail.smtp.port=25
+mail.user=grupo03cc
+mail.pass=CONTRASENA_REAL
+mail.from=grupo03cc@tecnoweb.org.bo
+```
+
+No subas contrasenas a GitHub. El servidor SMTP debe permitir la IP publica del servidor de ejecucion.
+
+## Compilar y ejecutar
+
+En Linux:
+
+```bash
+mkdir -p out
+javac -encoding UTF-8 -d out -p lib/postgresql-42.7.13.jar $(find src -name '*.java')
+java -p "out:lib/postgresql-42.7.13.jar" -m INF513_Proyecto1_Grupo03CC/sockets.MainDaemon
+```
+
+En Windows PowerShell:
+
 ```powershell
-$sources = Get-ChildItem -Path src -Recurse -Filter "*.java" | Select-Object -ExpandProperty FullName
-javac -encoding UTF-8 -d bin -p lib\postgresql-42.7.13.jar $sources
+.\iniciar.ps1
 ```
 
-### Ejecutar modo Daemon (POP3 + SMTP)
-```powershell
-java -p "bin;lib\postgresql-42.7.13.jar" -m INF513_Proyecto1_Grupo03CC/sockets.MainDaemon
+Modos disponibles:
+
+```text
+--once  procesa la bandeja una vez y termina
+--cli   ejecuta comandos desde la consola local
 ```
 
-### Ejecutar modo Consola Local (`--cli`) o pasada única (`--once`)
-```powershell
-java -p "bin;lib\postgresql-42.7.13.jar" -m INF513_Proyecto1_Grupo03CC/sockets.MainDaemon --cli
-java -p "bin;lib\postgresql-42.7.13.jar" -m INF513_Proyecto1_Grupo03CC/sockets.MainDaemon --once
+## Comandos de la consigna
+
+```text
+LISPER["*"]
+INSPER["Registro","Nombres","Apellidos","Tipo","CI","Telefono","Email"]
 ```
 
----
+En este sistema `persona` se representa mediante la tabla web `postulantes`, para mantener la integracion con el proyecto de admision. Tambien estan disponibles `LISPOST`, `INSPOST`, `LISEXP`, `CONEXP`, pagos, documentos, archivo, auditoria y reportes. Envia `HELP` para obtener la guia completa; el catalogo detallado esta en `docs/COMANDOS_Y_CONSULTAS_MAIL.txt`.
 
-## Módulos Soportados Vía Mail (50+ Comandos en Formato A y Formato B)
+## Repositorio
 
-Envíe `HELP` o `help` a `grupo03cc@tecnoweb.org.bo` para recibir la guía completa de los 5 bloques:
-- **A. Catálogo Académico y Conceptos:** `LISCAR`, `INSCAR`, `MODCAR`, `DELCAR`, `LISGES`, `INSGES`, `MODGES`, `LISTRA`, `LISREQ`, `INSREQ`, `ASIGREQ`, `LISCON`, `INSCON`, `MODCON`.
-- **B. Postulantes, Expedientes, Formularios y Documentos:** `LISPOST`, `INSPOST`, `MODPOST`, `LISEXP`, `CONEXP`, `INSEXP`, `FOREXP`, `MODEXP`, `MODFORM`, `VALFORM`, `LISDOC`, `INSDOC`, `VALDOC`.
-- **C. Pagos y Recibos (Orden 1 → Orden 2):** `LISORD`, `INSORD`, `ANUORD`, `LISREC`, `INSREC`, `OBSREC`.
-- **D. Archivo Físico, Alertas y Cierre:** `CONARC`, `SUGARC`, `INSARC`, `MODARC`, `LISPRE`, `INSPRE`, `DEVPRE`, `LISALE`, `RESALE`, `SEGEXP`, `CEREXP`, `REAEXP`.
-- **E. Seguridad (RBAC), Auditoría, Visitas y Reportes:** `LISROL`, `LISUSU`, `INSUSU`, `MODUSU`, `LISAUD`, `LISVIS`, `REPORTE`.
+https://github.com/vazquezivanG/inf513-proyecto1
