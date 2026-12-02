@@ -1,0 +1,11 @@
+bin/
+out/
+.vscode/
+.classpath
+.project
+.settings/
+*.class
+*.log
+*.tar.gz
+config.properties
+

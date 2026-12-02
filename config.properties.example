@@ -1,0 +1,13 @@
+# Copiar como config.properties y completar los valores de producción.
+db.url=jdbc:postgresql://db.tecnoweb.org.bo:5432/db_grupo03cc
+db.user=grupo03cc
+db.pass=CAMBIAR_CONTRASENA_BD
+
+mail.host=mail.tecnoweb.org.bo
+mail.pop3.port=110
+mail.smtp.port=25
+mail.user=grupo03cc
+mail.pass=CAMBIAR_CONTRASENA_CORREO
+mail.from=grupo03cc@tecnoweb.org.bo
+
+daemon.poll.ms=3000

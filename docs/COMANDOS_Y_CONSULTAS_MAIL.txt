@@ -1,0 +1,140 @@
+================================================================================
+GUIA COMPLETA DE COMANDOS VIA MAIL - ADMISION Y REGISTRO FICH (UAGRM)
+Correo del sistema: grupo03cc@tecnoweb.org.bo
+Colocar el comando en el ASUNTO (Subject) del correo electronico.
+================================================================================
+
+Formatos soportados:
+  - Formato A (TecnoWeb):   COMANDO["param1","param2"]
+  - Formato B (snake_case): comando_accion "param1","param2"
+
+--------------------------------------------------------------------------------
+0. AYUDA GENERAL
+--------------------------------------------------------------------------------
+  HELP
+  help
+
+--------------------------------------------------------------------------------
+A. CATALOGO ACADEMICO, REQUISITOS Y CONCEPTOS DE PAGO (CRUD COMPLETO)
+--------------------------------------------------------------------------------
+- Carreras:
+  LISCAR["*"]                                               | list_carreras
+  INSCAR["299","1","Ing. Ejemplo","SEMESTRAL","Desc"]       | add_carrera
+  MODCAR["299-1","Ing. Actualizada","SEMESTRAL","true"]     | update_carrera
+  DELCAR["299-1"]                                           | del_carrera
+
+- Gestiones academicas:
+  LISGES["*"]                                               | list_gestiones
+  INSGES["II/2027","SEMESTRAL","2027-08-01","2027-12-20","true"] | add_gestion
+  MODGES["II/2027","false","",""]                           | update_gestion
+
+- Tipos de tramite:
+  LISTRA["*"]                                               | list_tipos_tramite
+
+- Requisitos y asignacion a carreras (carrera_requisito):
+  LISREQ["*"]                                               | list_requisitos
+  LISREQ["187-4"]                                           | list_requisitos "187-4"
+  INSREQ["Certificado medico","Para carreras salud","true"] | add_requisito
+  ASIGREQ["187-4","Certificado medico","AGREGAR","7"]       | asignar_requisito
+  ASIGREQ["187-4","Certificado medico","QUITAR","0"]
+
+- Conceptos de pago:
+  LISCON["*"]                                               | list_conceptos
+  INSCON["Derecho de Certificado","25.00"]                  | add_concepto
+  MODCON["Derecho de Certificado","30.00","true"]           | update_concepto
+
+--------------------------------------------------------------------------------
+B. POSTULANTES, EXPEDIENTES, PRE-REGISTROS, FORMULARIOS Y DOCUMENTOS
+--------------------------------------------------------------------------------
+- Postulantes:
+  LISPOST["*"]                                              | list_postulantes
+  LISPOST["99990072"]                                       | list_postulantes "99990072"
+  INSPOST["7788990","Luis","Mendez","luis@gmail.com","71122334","Colegio Nacional"] | add_postulante
+  MODPOST["7788990","nuevo@gmail.com","72233445",""]        | update_postulante
+
+- Expedientes y formalizacion PRE -> EXP:
+  LISEXP["*"]                                               | list_expedientes
+  LISEXP["OBSERVADO"]                                       | list_expedientes OBSERVADO
+  CONEXP["99990072"]                                        | get_expediente EXP-2027-9004
+  INSEXP["7788990","187-4","I/2027","VENTANILLA"]           | add_expediente
+  FOREXP["PRE-2027-9001","true"]                            | formalizar_expediente
+  MODEXP["EXP-2027-9001","APROBADO"]                        | update_expediente
+
+- Formularios UAGRM (datos_json y validacion):
+  MODFORM["EXP-2027-9001","71122334","Av. Petrolera 12","Nacional","BACHILLER"] | update_formulario
+  VALFORM["EXP-2027-9001","APROBADO","Ficha conforme"]      | val_formulario
+  VALFORM["EXP-2027-9001","OBSERVADO","Falta telefono"]
+
+- Documentos recibidos y adicionales:
+  LISDOC["EXP-2027-9002"]                                   | list_documentos 99990072
+  INSDOC["EXP-2027-9001","Carta de compromiso","true"]      | add_documento
+  VALDOC["<ID_DOCUMENTO>","VALIDADO","Conforme"]            | val_documento
+  VALDOC["<ID_DOCUMENTO>","OBSERVADO","Copia ilegible"]
+
+--------------------------------------------------------------------------------
+C. PAGOS Y RECIBOS (CONTROL SECUENCIAL ORDEN 1 -> ORDEN 2)
+--------------------------------------------------------------------------------
+- Ordenes de pago:
+  LISORD["*"]                                               | list_ordenes
+  LISORD["EXP-2027-9003"]                                   | list_ordenes 99990074
+  INSORD["EXP-2027-9001","1"]                               | add_orden (Etapa 1: Aporte Facultativo)
+  INSORD["EXP-2027-9001","2"]                               | add_orden (Etapa 2: Matricula - requiere Orden 1 pagada)
+  INSORD["EXP-2027-9001","Aporte Facultativo"]
+  ANUORD["OP-2026-0001","Emitida por error"]                | anular_orden
+
+- Recibos:
+  LISREC["*"]                                               | list_recibos
+  INSREC["OP-2026-0001","REC-105","300"]                    | add_recibo
+  OBSREC["REC-105","Monto incompleto"]                      | observar_recibo
+
+--------------------------------------------------------------------------------
+D. ARCHIVO FISICO, ALERTAS, SEMAFORO Y CIERRE DE EXPEDIENTE
+--------------------------------------------------------------------------------
+- Gabinetes y ubicaciones:
+  CONARC["*"]                                               | get_archivo
+  CONARC["EXP-2027-9004"]                                   | get_archivo 99990073
+  SUGARC["EXP-2027-9002"]                                   | sugerir_archivo
+  INSARC["EXP-2027-9001","187-4","Letra A","Carp-01"]       | add_archivo
+  MODARC["EXP-2027-9001","187-4","Letra A","Carp-02"]       | update_archivo
+
+- Prestamos de carpetas:
+  LISPRE["*"]                                               | list_prestamos
+  INSPRE["EXP-2027-9001","Secretaria","Revision"]           | add_prestamo
+  DEVPRE["<ID_PRESTAMO>"]                                   | devolver_prestamo
+
+- Alertas administrativas:
+  LISALE["*"]                                               | list_alertas
+  LISALE["EXP-2027-9002"]
+  RESALE["<ID_ALERTA>"]                                     | resolver_alerta
+
+- Semaforo (6 condiciones) y cierre/reapertura:
+  SEGEXP["EXP-2027-9003"]                                   | semaforo_expediente
+  CEREXP["EXP-2027-9003"]                                   | cerrar_expediente
+  REAEXP["EXP-2027-9004","Subsanacion documental"]          | reabrir_expediente
+
+--------------------------------------------------------------------------------
+E. SEGURIDAD (RBAC), AUDITORIA, VISITAS Y REPORTES FILTRADOS
+--------------------------------------------------------------------------------
+- Roles y Usuarios del personal:
+  LISROL["*"]                                               | list_roles
+  LISUSU["*"]                                               | list_usuarios
+  INSUSU["8899001","Carlos","Rojas","carlos@fich.edu","70001122","Apoyo Técnico 1","clave123"] | add_usuario
+  REGISTRARME["8877665","Evans","Balcazar","Administrador","admin123"] | registro (usa el correo remitente y permite login en Web)
+  MODUSU["8899001","Encargado","true","70009988"]           | update_usuario
+
+- Bitacora de auditoria y visitas del portal web:
+  LISAUD["*"]                                               | list_auditoria
+  LISAUD["FALLO"]
+  LISVIS["*"]                                               | list_visitas
+
+- Reportes generales o filtrados (Gestion, Carrera, Estado):
+  REPORTE["*"]                                              | reporte_admision
+  REPORTE["I/2027","187-4","APROBADO"]
+
+================================================================================
+DATOS DEMO DISPONIBLES EN admision_fich_local PARA PROBAR DE INMEDIATO:
+  - CIs postulantes: 99990071, 99990072, 99990073, 99990074
+  - Expedientes: EXP-2027-9001, EXP-2027-9002, EXP-2027-9003, EXP-2027-9004
+  - Pre-registros: PRE-2027-9001 a PRE-2027-9004
+  - Carreras ejemplo: 187-4 (Sistemas), 187-6 (Informatica), 129-1 (Medicina)
+================================================================================
