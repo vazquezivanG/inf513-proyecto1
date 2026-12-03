@@ -7,6 +7,8 @@ package sockets;
  * - Argumento "--cli": modo prueba interactivo por consola.
  */
 public class MainDaemon {
+    private static final long INTERVALO_POP3_MS = 3000L;
+
     public static void main(String[] args) {
         if (args != null && args.length > 0 && "--cli".equalsIgnoreCase(args[0])) {
             ConsoleRunner.main(new String[0]);
@@ -34,13 +36,16 @@ public class MainDaemon {
         while (true) {
             try {
                 ClientePOP.procesarCorreos();
-                Thread.sleep(Config.getPollIntervalMs());
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                break;
             } catch (Exception e) {
                 Logger.escribirError("Error en daemon: " + e.getMessage());
                 System.out.println("Error en bucle: " + e.getMessage());
+            }
+
+            try {
+                Thread.sleep(INTERVALO_POP3_MS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
             }
         }
     }

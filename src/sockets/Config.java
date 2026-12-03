@@ -72,7 +72,7 @@ public final class Config {
     }
 
     public static long getPollIntervalMs() {
-        return Long.parseLong(get("DAEMON_POLL_MS", "daemon.poll.ms", "10000"));
+        return Long.parseLong(get("DAEMON_POLL_MS", "daemon.poll.ms", "3000"));
     }
 
     public static int getLocalWebmailPort() {
