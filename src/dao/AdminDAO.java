@@ -3,13 +3,11 @@ package dao;
 import sockets.ConexionBD;
 
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
 
@@ -224,6 +222,8 @@ public class AdminDAO {
                 return "Error: No existe ningun usuario con CI " + ci.trim() + ".";
             }
             return "Exito: Contrasena actualizada para el usuario con CI " + ci.trim() + ".";
+        } catch (IllegalStateException e) {
+            return "Error de seguridad: " + e.getMessage();
         } catch (SQLException e) {
             return "Error BD al actualizar contrasena: " + e.getMessage();
         }
@@ -315,6 +315,9 @@ public class AdminDAO {
                 con.commit();
                 return "Exito: Usuario " + nombres.trim() + " " + apellidos.trim()
                         + " (CI: " + ci.trim() + ") creado con rol '" + nombreRol.trim() + "'.";
+            } catch (IllegalStateException e) {
+                con.rollback();
+                return "Error de seguridad: " + e.getMessage();
             } catch (SQLException e) {
                 con.rollback();
                 if ("23505".equals(e.getSQLState())) {
@@ -510,18 +513,13 @@ public class AdminDAO {
     }
 
     private static String hashSha256(String texto) {
-        // Genera BCrypt ($2y$...) compatible con Laravel Hash::check() en inf513-proyecto2
+        // Laravel Hash::check() requiere un hash BCrypt; nunca guardar SHA-256 plano.
         String bcrypt = generarBcryptConPhp(texto);
-        if (bcrypt != null) {
-            return bcrypt;
+        if (bcrypt == null) {
+            throw new IllegalStateException(
+                    "No se pudo generar BCrypt. Verifique que PHP CLI este instalado y disponible en PATH.");
         }
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] digest = md.digest(texto.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        } catch (Exception e) {
-            return texto;
-        }
+        return bcrypt;
     }
 
     private static String generarBcryptConPhp(String passwordPlano) {

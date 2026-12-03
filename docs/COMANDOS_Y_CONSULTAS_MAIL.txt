@@ -27,6 +27,7 @@ A. CATALOGO ACADEMICO, REQUISITOS Y CONCEPTOS DE PAGO (CRUD COMPLETO)
   LISGES["*"]                                               | list_gestiones
   INSGES["II/2027","SEMESTRAL","2027-08-01","2027-12-20","true"] | add_gestion
   MODGES["II/2027","false","",""]                           | update_gestion
+  DELGES["II/2027"]                                        | del_gestion
 
 - Tipos de tramite:
   LISTRA["*"]                                               | list_tipos_tramite
@@ -35,6 +36,8 @@ A. CATALOGO ACADEMICO, REQUISITOS Y CONCEPTOS DE PAGO (CRUD COMPLETO)
   LISREQ["*"]                                               | list_requisitos
   LISREQ["187-4"]                                           | list_requisitos "187-4"
   INSREQ["Certificado medico","Para carreras salud","true"] | add_requisito
+  MODREQ["Certificado medico","Certificado actualizado","Descripcion","true","true"] | update_requisito
+  DELREQ["Certificado medico"]                             | del_requisito
   ASIGREQ["187-4","Certificado medico","AGREGAR","7"]       | asignar_requisito
   ASIGREQ["187-4","Certificado medico","QUITAR","0"]
 
@@ -49,6 +52,7 @@ B. POSTULANTES, EXPEDIENTES, PRE-REGISTROS, FORMULARIOS Y DOCUMENTOS
 - Postulantes:
   LISPOST["*"]                                              | list_postulantes
   LISPOST["99990072"]                                       | list_postulantes "99990072"
+  VERPOST["99990072"]                                       | get_postulante
   INSPOST["7788990","Luis","Mendez","luis@gmail.com","71122334","Colegio Nacional"] | add_postulante
   MODPOST["7788990","nuevo@gmail.com","72233445",""]        | update_postulante
 
@@ -68,6 +72,7 @@ B. POSTULANTES, EXPEDIENTES, PRE-REGISTROS, FORMULARIOS Y DOCUMENTOS
 - Documentos recibidos y adicionales:
   LISDOC["EXP-2027-9002"]                                   | list_documentos 99990072
   INSDOC["EXP-2027-9001","Carta de compromiso","true"]      | add_documento
+  RECDOC["<ID_DOCUMENTO>","true"]                          | recibir_documento
   VALDOC["<ID_DOCUMENTO>","VALIDADO","Conforme"]            | val_documento
   VALDOC["<ID_DOCUMENTO>","OBSERVADO","Copia ilegible"]
 
@@ -86,6 +91,9 @@ C. PAGOS Y RECIBOS (CONTROL SECUENCIAL ORDEN 1 -> ORDEN 2)
   LISREC["*"]                                               | list_recibos
   INSREC["OP-2026-0001","REC-105","300"]                    | add_recibo
   OBSREC["REC-105","Monto incompleto"]                      | observar_recibo
+  VALREC["REC-105"]                                         | validar_recibo
+  CORREC["REC-105","REC-106","300"]                       | corregir_recibo
+  SIMPAG["99990072","EXP-2027-9001","ORD-2026-0001"]     | simular_pago
 
 --------------------------------------------------------------------------------
 D. ARCHIVO FISICO, ALERTAS, SEMAFORO Y CIERRE DE EXPEDIENTE
@@ -111,6 +119,7 @@ D. ARCHIVO FISICO, ALERTAS, SEMAFORO Y CIERRE DE EXPEDIENTE
   SEGEXP["EXP-2027-9003"]                                   | semaforo_expediente
   CEREXP["EXP-2027-9003"]                                   | cerrar_expediente
   REAEXP["EXP-2027-9004","Subsanacion documental"]          | reabrir_expediente
+  BUSCAR["9999"]                                            | search
 
 --------------------------------------------------------------------------------
 E. SEGURIDAD (RBAC), AUDITORIA, VISITAS Y REPORTES FILTRADOS
@@ -130,9 +139,12 @@ E. SEGURIDAD (RBAC), AUDITORIA, VISITAS Y REPORTES FILTRADOS
 - Reportes generales o filtrados (Gestion, Carrera, Estado):
   REPORTE["*"]                                              | reporte_admision
   REPORTE["I/2027","187-4","APROBADO"]
+  REPFIN["*"]                                               | reporte_financiero
+  REPACC["7"]                                               | reporte_accesos
 
 ================================================================================
-DATOS DEMO DISPONIBLES EN admision_fich_local PARA PROBAR DE INMEDIATO:
+BASE DE DATOS CONFIGURADA EN EL PROYECTO WEB: db_grupo03cc
+DATOS DEMO DISPONIBLES EN db_grupo03cc PARA PROBAR DE INMEDIATO:
   - CIs postulantes: 99990071, 99990072, 99990073, 99990074
   - Expedientes: EXP-2027-9001, EXP-2027-9002, EXP-2027-9003, EXP-2027-9004
   - Pre-registros: PRE-2027-9001 a PRE-2027-9004
